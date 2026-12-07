@@ -54,6 +54,8 @@ pub struct ModelConfig {
     pub backend: Option<String>,
     /// TensorFlow SavedModel signature key. Only meaningful for the `tensorflow`
     /// backend; defaults to `"serving_default"` when absent.
+    // TODO (Ethan): This is a backend-specific thing that leaked into the server core. We
+    // should instead keep this in the tensorflow backend's representation of a model.
     #[serde(default)]
     #[cfg_attr(not(feature = "tensorflow"), allow(dead_code))]
     pub signature: Option<String>,

@@ -24,6 +24,9 @@ impl TorchBackend {
         model_dir: &Path,
         model_cfg: &ModelConfig,
     ) -> Result<(Box<dyn Backend>, Contract), Status> {
+        // TODO (Ethan): Nearly identical code to `find_exactly_one_pt_model_file` exists for the ONNX
+        // backend - we should write a common "find exactly one file with a particular extension" function
+        // in the `backend` crate for the backends to use.
         let pt_file = find_exactly_one_pt_model_file(model_dir)?;
         let device = to_tch_device(model_cfg.device)?;
         let module = CModule::load_on_device(&pt_file, device).map_err(|err| {
@@ -128,7 +131,7 @@ pub(super) fn find_exactly_one_pt_model_file(model_dir: &Path) -> Result<PathBuf
             pt_files.push(path);
         }
     }
-    pt_files.sort();
+    pt_files.sort(); // NOTE (Ethan): why does this sort exist?
     match pt_files.len() {
         1 => Ok(pt_files.remove(0)),
         0 => Err(Status::failed_precondition(
