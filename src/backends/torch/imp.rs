@@ -373,8 +373,8 @@ mod tests {
         let pt = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("ml-backends/model3/mlp.pt");
         let module = tch::CModule::load(&pt).expect("load model3");
         let input = tch::Tensor::zeros([2, 16], (tch::Kind::Float, tch::Device::Cpu));
-        let outputs = super::run_forward_pass(&module, &[tch::IValue::Tensor(input)])
-            .expect("forward pass");
+        let outputs =
+            super::run_forward_pass(&module, &[tch::IValue::Tensor(input)]).expect("forward pass");
         for output in &outputs {
             assert!(
                 !output.requires_grad(),
