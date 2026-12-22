@@ -26,9 +26,17 @@ impl TorchBackend {
     ) -> Result<(Box<dyn Backend>, Contract), Status> {
         let pt_file = find_exactly_one_pt_model_file(model_dir)?;
         let device = to_tch_device(model_cfg.device)?;
-        let module = CModule::load_on_device(&pt_file, device).map_err(|err| {
+        let mut module = CModule::load_on_device(&pt_file, device).map_err(|err| {
             Status::failed_precondition(format!(
                 "failed to load .pt model for '{}': {err}",
+                model_cfg.name
+            ))
+        })?;
+        // TorchScript modules keep the train/eval flag they were saved with;
+        // serve them in eval mode so dropout and batch norm act as inference.
+        module.f_set_eval().map_err(|err| {
+            Status::failed_precondition(format!(
+                "failed to set .pt model '{}' to eval mode: {err}",
                 model_cfg.name
             ))
         })?;
